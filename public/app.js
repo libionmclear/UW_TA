@@ -2,7 +2,7 @@
    TA Companion — app.js
    4-grader model: AI (auto) | Marco | Marlowe | Final
    Sidebar: collapsible groups by assignment type from Canvas
-   Default course: B BUS 464 (auto-selected on login)
+   Default course: B BUS 528 A (auto-selected on login)
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── State ─────────────────────────────────────────────────────────────────── */
@@ -32,7 +32,7 @@ const S = {
   _syncing: false,    // true while Canvas sync is running
 };
 
-const DEFAULT_COURSE_NAME = 'B BUS 464';
+const DEFAULT_COURSE_NAME = 'B BUS 528 A';
 
 /* ── API helpers ────────────────────────────────────────────────────────────── */
 async function api(method, path, body) {
@@ -110,7 +110,7 @@ async function init() {
     try { S.teams = await GET(`/api/teams/global`); } catch { S.teams = {}; }
   }
 
-  // Load courses then auto-select B BUS 464
+  // Load courses then auto-select B BUS 528 A
   if (S.health?.canvas) {
     await loadCourses();
     autoSelectCourse();
@@ -1801,7 +1801,7 @@ function renderSyllabusView(root) {
     `<th class="syl-th-sort" style="cursor:pointer;user-select:none" onclick="setSylSort('${field}')">${label} ${sortArrow(field)}</th>`;
 
   root.innerHTML = `
-    <div class="page-title">Instructor Syllabus — B BUS 464
+    <div class="page-title">Instructor Syllabus — B BUS 528 A
       <div class="page-actions">
         <input class="input" id="syl-filter-input" placeholder="Filter rows…" value="${esc(S._sylFilter)}"
           style="width:200px" oninput="setSylFilter(this.value)" />
@@ -6017,11 +6017,11 @@ async function sendComment() {
 }
 
 /* ── Course Content View ─────────────────────────────────────────────────────── */
-const PANOPTO_TOOL_URL = 'https://canvas.uw.edu/courses/1901907/external_tools/21130';
+const PANOPTO_TOOL_URL = 'https://canvas.uw.edu/courses/1969849/external_tools/21130';
 
 function renderContentView(root) {
   root = root || document.getElementById('view-root');
-  const courseId = S.course?.id || '1901907';
+  const courseId = S.course?.id || '1969849';
   const panoptoUrl = `https://canvas.uw.edu/courses/${courseId}/external_tools/21130`;
 
   root.innerHTML = `
@@ -6070,7 +6070,7 @@ function renderContentView(root) {
       <div class="card-title">📚 Harvard Business Publishing — Course Pack</div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <a href="https://hbsp.harvard.edu/import/1403560" target="_blank" class="btn btn-surf" style="font-size:13px;padding:8px 16px">Open HBS Course Pack ↗</a>
-        <span class="muted" style="font-size:12px">Cases, simulations, and readings for B BUS 464</span>
+        <span class="muted" style="font-size:12px">Cases, simulations, and readings for B BUS 528 A</span>
       </div>
     </div>
 

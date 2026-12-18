@@ -80,16 +80,7 @@ const RENDER_DISK = process.env.RENDER_DISK_PATH || '';
 const DATA_DIR = RENDER_DISK || path.join(__dirname, '../data');
 const DATA_FILE = path.join(DATA_DIR, 'store.json');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-const DEFAULT_TEAM_META = {
-  '1': { name: 'Nike',              memberNames: ['Alexia Drecin','Jacob Hilse','Handan Karakucuk','Will Nguyen','Uina Yamaguchi'] },
-  '2': { name: 'Southwest',         memberNames: ['Fatimah Naji','Benny Nguyen','Issabella Nguyen','Kairi Rojas','Sing Well To'] },
-  '3': { name: 'Ferrari',           memberNames: ['Andrew Brunson','Ari Cherny','Matthew Lee','Quentin Swanson','Josh Winiarski'] },
-  '4': { name: 'Samsung Wearables', memberNames: ['Alfredo Alamdar','Dylan Brand','Aaron Gaceta','Yejun Noh','Iman Salhi'] },
-  '5': { name: 'Peloton',           memberNames: ['Jade Ellis','Marlen Makramalla','Gabe Moreno','Paul Soper','Yordanos Abebaw Tsegaye'] },
-  '6': { name: 'Sony',              memberNames: ['Isabelle Berariu','Sanjana Bonagiri','Devon Dang','Tammy Huynh','Laura Summers','Mark Trofimchik'] },
-  '7': { name: 'Nike AI',           memberNames: ['Nikita Dubitski','Lance Kimerer','Kamron Korrell','Francis Stellano Neri','David Semaan'] },
-  '8': { name: 'GoPro',             memberNames: ['Makylie Bean','Kha-vy Bui','Caden Chiong','Noah Graetzer','Hailey Granvold'] },
-};
+const DEFAULT_TEAM_META = {};  // B BUS 528 A — teams are set up in the app
 
 const store = { rubrics: {}, grades: {}, assignmentSettings: {}, assignmentRubrics: {}, quizBank: { questions: [] }, syllabus: null, teams: {}, teamMeta: {}, dismissed: {}, notifications: [] };
 
@@ -1407,20 +1398,11 @@ app.post('/api/final-participation/push-canvas', requireAuth, async (req, res) =
   } catch (e) { fail(res, e); }
 });
 
-// ── Team Sign-Up (Mon May 11, 5:45 PM, 8 × 10-min slots) ──────────────────────
+// ── Team Sign-Up (B BUS 528 A — set date and slots when needed) ──────────────
 const TEAM_SIGNUP_CONFIG = {
-  date: '2026-05-11',
-  dateLabel: 'Monday, May 11, 2026',
-  slots: [
-    { idx: 0, time: '5:45 PM', end: '5:55 PM' },
-    { idx: 1, time: '5:55 PM', end: '6:05 PM' },
-    { idx: 2, time: '6:05 PM', end: '6:15 PM' },
-    { idx: 3, time: '6:15 PM', end: '6:25 PM' },
-    { idx: 4, time: '6:25 PM', end: '6:35 PM' },
-    { idx: 5, time: '6:35 PM', end: '6:45 PM' },
-    { idx: 6, time: '6:45 PM', end: '6:55 PM' },
-    { idx: 7, time: '6:55 PM', end: '7:05 PM' },
-  ],
+  date: '',
+  dateLabel: 'TBD',
+  slots: [],
 };
 
 if (!store.teamSignup) store.teamSignup = { claims: {} };
