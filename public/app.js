@@ -277,7 +277,7 @@ const GROUP_RULES = [
   { key: 'Final Exam', patterns: [/final exam/i] },
   { key: 'Group Project', patterns: [/peer evaluation/i] },
   { key: 'AI Assignments', patterns: [/\bai lab\b/i] },
-  { key: 'Activities', patterns: [/cereal wars/i] },
+  { key: 'Activities', patterns: [/cereal wars/i, /^simulation\b/i] },
   // QUIZZES — only "Quiz" in name, or specific "Chapter X-Y" quiz-style patterns
   { key: 'Quizzes', patterns: [
     /quiz/i,
