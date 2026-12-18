@@ -34,6 +34,11 @@ const S = {
 
 const DEFAULT_COURSE_NAME = 'B BUS 464';
 
+// The syllabus is stored per course
+const sylUrl = () => '/api/syllabus?cid=' + encodeURIComponent(S.course?.id || '');
+// Short course code for labels, e.g. 'B BUS 528 A' from 'B BUS 528 A Wi 27: New Product Marketing'
+const courseCode = () => S.course?.course_code || (S.course?.name || DEFAULT_COURSE_NAME).split(':')[0];
+
 /* ── API helpers ────────────────────────────────────────────────────────────── */
 async function api(method, path, body) {
   const opts = { method, headers: { 'Content-Type': 'application/json' } };
@@ -105,7 +110,6 @@ async function init() {
 
   // Load quiz bank + syllabus
   try { S.quizBank = await GET('/api/quiz-bank'); } catch { S.quizBank = { questions: [] }; }
-  try { S.syllabus = await GET('/api/syllabus'); } catch { S.syllabus = []; }
   if (S.health?.canvas) {
     try { S.teams = await GET(`/api/teams/global`); } catch { S.teams = {}; }
   }
@@ -179,6 +183,7 @@ async function loadCourseData() {
       GET(`/api/courses/${S.course.id}/students`).catch(() => []),
       GET(`/api/dismissed/${S.course.id}`).catch(() => []),
     ]);
+    S.syllabus = await GET(sylUrl()).catch(() => []);   // syllabus is per course
     // Deduplicate assignments with the same name (e.g. quiz created a second assignment)
     // Keep the one that has grades; merge grades from the duplicate into the kept one
     const deduped = [];
@@ -268,6 +273,11 @@ function normName(n) {
 /* ── Assignment grouping ─────────────────────────────────────────────────────── */
 // Maps Canvas assignment name patterns → display group (matches syllabus exactly)
 const GROUP_RULES = [
+  // Checked first, so these names do not fall into Cases / Course Evaluation
+  { key: 'Final Exam', patterns: [/final exam/i] },
+  { key: 'Group Project', patterns: [/peer evaluation/i] },
+  { key: 'AI Assignments', patterns: [/\bai lab\b/i] },
+  { key: 'Activities', patterns: [/cereal wars/i] },
   // QUIZZES — only "Quiz" in name, or specific "Chapter X-Y" quiz-style patterns
   { key: 'Quizzes', patterns: [
     /quiz/i,
@@ -355,6 +365,7 @@ const GROUP_RULES = [
   { key: 'Participation', patterns: [
     /participation/i,
     /class part/i,
+    /class engagement/i,
     /product of the week/i,
     /potw/i,
     /spotlight/i,
@@ -1625,7 +1636,7 @@ function actTypeClass(t) { return ACT_TYPE_COLORS[t] || 'act-other'; }
 let _sylTimer;
 function saveSylDebounced() {
   clearTimeout(_sylTimer);
-  _sylTimer = setTimeout(() => PUT('/api/syllabus', S.syllabus).catch(() => {}), 800);
+  _sylTimer = setTimeout(() => PUT(sylUrl(), S.syllabus).catch(() => {}), 800);
 }
 
 function updateSylField(idx, field, value) {
@@ -1663,7 +1674,7 @@ async function moveSylRow(idx, dir) {
   if (newIdx < 0 || newIdx >= S.syllabus.length) return;
   const [row] = S.syllabus.splice(idx, 1);
   S.syllabus.splice(newIdx, 0, row);
-  await PUT('/api/syllabus', S.syllabus);
+  await PUT(sylUrl(), S.syllabus);
   renderSyllabusView();
 }
 
@@ -1801,7 +1812,7 @@ function renderSyllabusView(root) {
     `<th class="syl-th-sort" style="cursor:pointer;user-select:none" onclick="setSylSort('${field}')">${label} ${sortArrow(field)}</th>`;
 
   root.innerHTML = `
-    <div class="page-title">Instructor Syllabus — B BUS 464
+    <div class="page-title">Instructor Syllabus — ${esc(courseCode())}
       <div class="page-actions">
         <input class="input" id="syl-filter-input" placeholder="Filter rows…" value="${esc(S._sylFilter)}"
           style="width:200px" oninput="setSylFilter(this.value)" />
@@ -1884,7 +1895,7 @@ async function addSylRow(afterIdx) {
     instructor:'Both', notes:'' };
   if (afterIdx < 0) S.syllabus.push(newRow);
   else S.syllabus.splice(afterIdx + 1, 0, newRow);
-  await PUT('/api/syllabus', S.syllabus);
+  await PUT(sylUrl(), S.syllabus);
   renderSyllabusView();
   // scroll to new row
   setTimeout(() => {
@@ -1896,14 +1907,14 @@ async function addSylRow(afterIdx) {
 async function deleteSylRow(idx) {
   if (!confirm('Delete this row?')) return;
   S.syllabus.splice(idx, 1);
-  await PUT('/api/syllabus', S.syllabus);
+  await PUT(sylUrl(), S.syllabus);
   renderSyllabusView();
 }
 
 async function resetSyllabus() {
   if (!confirm('Reset syllabus to original? All edits will be lost.')) return;
-  await fetch('/api/syllabus', { method: 'DELETE' });
-  S.syllabus = await GET('/api/syllabus');
+  await fetch(sylUrl(), { method: 'DELETE' });
+  S.syllabus = await GET(sylUrl());
   renderSyllabusView();
   toast('Syllabus reset.', 'success');
 }
@@ -6070,7 +6081,7 @@ function renderContentView(root) {
       <div class="card-title">📚 Harvard Business Publishing — Course Pack</div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <a href="https://hbsp.harvard.edu/import/1403560" target="_blank" class="btn btn-surf" style="font-size:13px;padding:8px 16px">Open HBS Course Pack ↗</a>
-        <span class="muted" style="font-size:12px">Cases, simulations, and readings for B BUS 464</span>
+        <span class="muted" style="font-size:12px">Cases, simulations, and readings for ${esc(courseCode())}</span>
       </div>
     </div>
 

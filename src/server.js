@@ -803,7 +803,8 @@ app.put('/api/dismissed/:cid', (req, res) => {
 
 // ── Teams ──────────────────────────────────────────────────────────────────────
 app.get('/api/team-meta/:cid', (req, res) => {
-  if (!store.teamMeta[req.params.cid]) store.teamMeta[req.params.cid] = DEFAULT_TEAM_META;
+  // The pre-filled team rosters belong to B BUS 464 only; other courses start with no teams
+  if (!store.teamMeta[req.params.cid]) store.teamMeta[req.params.cid] = req.params.cid === '1901907' ? DEFAULT_TEAM_META : {};
   ok(res, store.teamMeta[req.params.cid]);
 });
 app.put('/api/team-meta/:cid', requireAuth, (req, res) => {
@@ -832,18 +833,30 @@ app.put('/api/teams/:cid', (req, res) => {
 });
 
 // ── Syllabus ──────────────────────────────────────────────────────────────────
-app.get('/api/syllabus', (_req, res) => ok(res, store.syllabus));
+// One syllabus per course. B BUS 464 (the original course) keeps store.syllabus;
+// every other course gets its own list in store.syllabi[cid], starting empty.
+const ORIGINAL_COURSE_ID = '1901907';
+if (!store.syllabi) store.syllabi = {};
+const isOriginalCourse = cid => !cid || String(cid) === ORIGINAL_COURSE_ID;
+// Built-in starting syllabus for courses other than B BUS 464
+const COURSE_DEFAULT_SYLLABI = { '1969849': require('./syllabus-528') };   // B BUS 528 A Wi 27
+const defaultSyllabusFor = cid => (COURSE_DEFAULT_SYLLABI[cid] || []).map(r => ({ ...r }));
+const getSyllabus = cid => isOriginalCourse(cid) ? store.syllabus : (store.syllabi[cid] || defaultSyllabusFor(cid));
+function setSyllabus(cid, rows) {
+  if (isOriginalCourse(cid)) store.syllabus = rows; else store.syllabi[cid] = rows;
+}
+app.get('/api/syllabus', (req, res) => ok(res, getSyllabus(req.query.cid)));
 app.put('/api/syllabus', (req, res) => {
   if (!Array.isArray(req.body)) return fail(res, { message: 'Expected array' }, 400);
-  store.syllabus = req.body;
+  setSyllabus(req.query.cid, req.body);
   save();
-  ok(res, store.syllabus);
+  ok(res, getSyllabus(req.query.cid));
 });
-// Reset to default
-app.delete('/api/syllabus', (_req, res) => {
-  store.syllabus = DEFAULT_SYLLABUS.map(r => ({ ...r }));
+// Reset to default (each course resets to its built-in syllabus, or empty if it has none)
+app.delete('/api/syllabus', (req, res) => {
+  setSyllabus(req.query.cid, isOriginalCourse(req.query.cid) ? DEFAULT_SYLLABUS.map(r => ({ ...r })) : defaultSyllabusFor(req.query.cid));
   save();
-  ok(res, store.syllabus);
+  ok(res, getSyllabus(req.query.cid));
 });
 
 // ── Canvas file download helper ──────────────────────────────────────────────
