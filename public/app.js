@@ -33,6 +33,7 @@ const S = {
 };
 
 const DEFAULT_COURSE_NAME = 'B BUS 528 A';
+const DEFAULT_COURSE_ID = '1969849';   // B BUS 528 A Wi 27
 
 /* ── API helpers ────────────────────────────────────────────────────────────── */
 async function api(method, path, body) {
@@ -149,7 +150,9 @@ async function loadCourses() {
 }
 
 function autoSelectCourse() {
-  const match = S.courses.find(c => c.name && c.name.toUpperCase().includes(DEFAULT_COURSE_NAME.toUpperCase()));
+  // Several past "B BUS 528 A" offerings exist, so pick the current one by id first
+  const match = S.courses.find(c => String(c.id) === DEFAULT_COURSE_ID)
+    || S.courses.find(c => c.name && c.name.toUpperCase().includes(DEFAULT_COURSE_NAME.toUpperCase()));
   if (match) {
     const sel = document.getElementById('sel-course');
     sel.value = String(match.id);
